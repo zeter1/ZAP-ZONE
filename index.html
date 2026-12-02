@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="application-version" content="24.1">
-<meta name="application-build" content="c87023a5dc7a9334">
-<title>⚡ ZAP ZONE v24.1</title><link id="game-styles" rel="stylesheet" href="src/styles/game.css?v=c87023a5dc7a9334">
+<meta name="application-build" content="120b187765eb50e8">
+<title>⚡ ZAP ZONE v24.1</title><link id="game-styles" rel="stylesheet" href="src/styles/game.css?v=120b187765eb50e8">
 <link rel="icon" href="assets/ui/logo.svg" type="image/svg+xml">
 
 </head>
@@ -165,6 +165,7 @@
       <div class="match-tools">
         <button class="btn match-action match-secondary" id="menuHelpBtn" type="button">Как играть</button>
         <button class="btn match-action match-secondary" id="menuSettingsBtn" type="button">Настройки</button>
+        <button class="btn match-action match-secondary" id="menuContactsBtn" type="button" aria-haspopup="dialog">Контакты разработчика</button>
       </div>
     </div>
   </div>
@@ -195,6 +196,25 @@
     </aside>
   </div>
 </div>
+<dialog id="developer-contacts" class="match-dialog" aria-labelledby="developer-contacts-title">
+  <h2 id="developer-contacts-title">Контакты разработчика</h2>
+  <p>Дмитрий Колесниченко</p>
+  <ul class="developer-contact-links">
+    <li><a href="mailto:zeter11@gmail.com">zeter11@gmail.com</a></li>
+    <li><a href="https://t.me/zeter1" target="_blank" rel="noopener noreferrer">Telegram</a></li>
+    <li><a href="https://www.linkedin.com/in/zeter/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    <li><a href="https://www.facebook.com/zeter1" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+    <li><a href="https://vk.ru/zeter1" target="_blank" rel="noopener noreferrer">ВКонтакте</a></li>
+    <li><a href="https://www.instagram.com/zeter1992/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+    <li><a href="https://tenchat.ru/zeter" target="_blank" rel="noopener noreferrer">TenChat</a></li>
+    <li><a href="https://x.com/zeter1" target="_blank" rel="noopener noreferrer">X (Twitter)</a></li>
+    <li><a href="https://www.threads.com/@zeter1992" target="_blank" rel="noopener noreferrer">Threads</a></li>
+    <li><a href="https://ok.ru/zeter1" target="_blank" rel="noopener noreferrer">Одноклассники</a></li>
+    <li><a href="https://t.me/zeterchat" target="_blank" rel="noopener noreferrer">Telegram-группа</a></li>
+    <li><a href="https://dkoles.com/" target="_blank" rel="noopener noreferrer">Личный сайт</a></li>
+  </ul>
+  <div class="match-dialog-actions"><form method="dialog"><button class="btn match-action match-secondary" id="developerContactsClose" type="submit" autofocus>Назад</button></form></div>
+</dialog>
 <dialog id="match-help" class="match-dialog" aria-labelledby="match-help-title">
   <h2 id="match-help-title">Как играть</h2>
   <dl class="hints">

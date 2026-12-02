@@ -138,6 +138,7 @@ function toggleMatchFullscreen(){
 }
 
 const matchHelpDialog=G('match-help');
+const developerContactsDialog=G('developer-contacts');
 const matchRestartDialog=G('match-restart');
 const matchFullscreenButton=G('fullscreenBtn');
 const matchResultDialog=G('match-result');
@@ -191,6 +192,10 @@ for(const id of ['menuHelpBtn','pauseHelpBtn']){
   });
 }
 G('matchHelpClose').addEventListener('click',()=>matchHelpDialog.close());
+G('menuContactsBtn').addEventListener('click',()=>{
+  escapeResumePending=false;
+  developerContactsDialog.showModal();
+});
 G('newMatchBtn').addEventListener('click',()=>openMatchRestart(true));
 G('restartBtn').addEventListener('click',()=>openMatchRestart(false));
 G('matchRestartCancel').addEventListener('click',()=>matchRestartDialog.close());
@@ -289,7 +294,7 @@ window.addEventListener('storage',e=>{
 let escapeResumePending=false;
 window.addEventListener('keydown',e=>{
   if(e.code!=='Escape'||e.repeat||perkPickOpen||lvlAnnOpen||IS_TOUCH)return;
-  if(settingsDialog.open||matchHelpDialog.open||matchRestartDialog.open||matchRemaining===0){
+  if(settingsDialog.open||matchHelpDialog.open||developerContactsDialog.open||matchRestartDialog.open||matchRemaining===0){
     escapeResumePending=false;
     return;
   }

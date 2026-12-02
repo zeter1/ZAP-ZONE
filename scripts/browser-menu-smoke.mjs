@@ -111,6 +111,29 @@ if(!smokeSelectionSwap?.ok||
   throw new Error('smoke selection briefly exposes native/old asset or Pack42 ready did not take ownership: '+JSON.stringify(smokeSelectionSwap));
 }
 
+const contactsButton=await evaluate(`(()=>{
+  const button=document.getElementById('menuContactsBtn');
+  button?.scrollIntoView({block:'nearest'});
+  const r=button?.getBoundingClientRect();
+  return r?{x:r.left+r.width/2,y:r.top+r.height/2,label:button.textContent.trim()}:null;
+})()`);
+if(!contactsButton||contactsButton.label!=='Контакты разработчика')throw new Error('developer contacts menu button missing');
+await mouseClick(contactsButton.x,contactsButton.y);
+const contactsState=await evaluate(`(()=>{
+  const dialog=document.getElementById('developer-contacts');
+  const close=document.getElementById('developerContactsClose');
+  close?.scrollIntoView({block:'nearest'});
+  const r=close?.getBoundingClientRect();
+  return {open:dialog?.open===true,links:[...dialog.querySelectorAll('a')].map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel})),x:r?.left+r?.width/2,y:r?.top+r?.height/2};
+})()`);
+const expectedContactLinks=["mailto:zeter11@gmail.com","https://t.me/zeter1","https://www.linkedin.com/in/zeter/","https://www.facebook.com/zeter1","https://vk.ru/zeter1","https://www.instagram.com/zeter1992/","https://tenchat.ru/zeter","https://x.com/zeter1","https://www.threads.com/@zeter1992","https://ok.ru/zeter1","https://t.me/zeterchat","https://dkoles.com/"];
+if(!contactsState.open||JSON.stringify(contactsState.links.map(a=>a.href))!==JSON.stringify(expectedContactLinks)||
+  contactsState.links.some(a=>a.href.startsWith('https:')&&(a.target!=='_blank'||!a.rel.includes('noopener')||!a.rel.includes('noreferrer')))){
+  throw new Error('developer contacts dialog/links invalid: '+JSON.stringify(contactsState));
+}
+await mouseClick(contactsState.x,contactsState.y);
+if(!await evaluate("!document.getElementById('developer-contacts').open"))throw new Error('developer contacts did not close');
+
 const prep=await evaluate(`(()=>{
   const settings=document.getElementById('menuSettingsBtn');
   const start=document.getElementById('startBtn');
