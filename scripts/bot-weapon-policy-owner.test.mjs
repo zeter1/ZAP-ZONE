@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-weapon-policy.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-weapon-policy.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function makeWeapon(overrides={}){
   return {idx:2,key:'rifle',clip:30,range:55,opt:32,isRocket:false,isSniper:false,...overrides};
@@ -20,7 +21,8 @@ function createHarness({candidate=makeWeapon({idx:4,key:'plasma',clip:28,range:6
   const context={chooseBotWeaponByDistance,refreshBotWeaponVisual,nextRandom};
   vm.createContext(context);
   vm.runInContext('Math.random=nextRandom;',context);
-  vm.runInContext(source+'\n;globalThis.__BOT_WEAPON_POLICY_TEST__={shouldBotReconsiderWeapon,selectBotWeapon};',context,{filename:'src/ai/bot-weapon-policy.js'});
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_WEAPON_POLICY_TEST__={shouldBotReconsiderWeapon,selectBotWeapon};',context);
   return {context,chooseBotWeaponByDistance,refreshBotWeaponVisual,refreshEvents};
 }
 function near(actual,expected,label,epsilon=1e-9){assert.ok(Math.abs(actual-expected)<=epsilon,label+' expected '+expected+', got '+actual);}

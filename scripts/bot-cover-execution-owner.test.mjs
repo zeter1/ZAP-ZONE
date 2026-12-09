@@ -9,13 +9,15 @@ class Vec3{
   distanceTo(v){return Math.hypot(this.x-v.x,this.y-v.y,this.z-v.z);}
   distanceToSquared(v){const dx=this.x-v.x,dy=this.y-v.y,dz=this.z-v.z;return dx*dx+dy*dy+dz*dz;}
 }
-const source=readFileSync(new URL('../src/ai/bot-cover-execution.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-cover-execution.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 function harness({rng=[],...overrides}={}){
   const calls=[],math=Object.create(Math);
   math.random=()=>{if(!rng.length)throw new Error('unexpected Math.random call');const v=rng.shift();calls.push(v);return v;};
   const context={THREE:{Vector3:Vec3},BOT_R:.4,losMeshes:[],findBotTacticalCover:()=>null,collideWalls:(x,z)=>({x,z}),wallBetween:()=>false,smokeBlocksSight:()=>false,Math:math,...overrides};
   vm.createContext(context);
-  vm.runInContext(source+'\n;globalThis.__T={botCoverPeekEnvelope,updateBotCoverSelection,tryStartBotCoverPeek,runBotCoverExecution};',context,{filename:'src/ai/bot-cover-execution.js'});
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__T={botCoverPeekEnvelope,updateBotCoverSelection,tryStartBotCoverPeek,runBotCoverExecution};',context);
   return{context,calls};
 }
 function bot(overrides={}){

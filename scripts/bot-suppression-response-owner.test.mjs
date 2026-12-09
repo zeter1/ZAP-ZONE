@@ -3,16 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-suppression-response.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-suppression-response.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(){
   const context={};
   vm.createContext(context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_SUPPRESSION_RESPONSE_TEST__={applyBotSuppressionResponse};',
-    context,
-    {filename:'src/ai/bot-suppression-response.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_SUPPRESSION_RESPONSE_TEST__={applyBotSuppressionResponse};',context);
   return context.__BOT_SUPPRESSION_RESPONSE_TEST__.applyBotSuppressionResponse;
 }
 function makeBot(overrides={}){

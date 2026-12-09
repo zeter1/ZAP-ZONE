@@ -10,7 +10,8 @@ class Vec3 {
   distanceTo(v){return Math.hypot(this.x-v.x,this.y-v.y,this.z-v.z);}
   distanceToSquared(v){const dx=this.x-v.x,dy=this.y-v.y,dz=this.z-v.z;return dx*dx+dy*dy+dz*dz;}
 }
-const source=readFileSync(new URL('../src/ai/bot-positioning.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-positioning.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(overrides={}){
   const context={
@@ -20,7 +21,8 @@ function createHarness(overrides={}){
     ...overrides
   };
   vm.createContext(context);
-  vm.runInContext(source+'\n;globalThis.__BOT_POSITIONING_TEST__={findBotTacticalCover,findBotFlankPoint};',context,{filename:'src/ai/bot-positioning.js'});
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_POSITIONING_TEST__={findBotTacticalCover,findBotFlankPoint};',context);
   return context;
 }
 function makeBot(overrides={}){

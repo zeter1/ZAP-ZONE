@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}clone(){return new Vec3(this.x,this.y,this.z);}copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}set(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;return this;}addScaledVector(v,s){this.x+=v.x*s;this.y+=v.y*s;this.z+=v.z*s;return this;}}
-const source=readFileSync(new URL('../src/ai/bot-deployables.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-deployables.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 function device(){return {position:new Vec3()};}
 function createHarness({randoms=[0],teamMines=0,bombs=0,bombNear=false}={}){
   let randomIndex=0;const nextRandom=()=>randoms[Math.min(randomIndex++,randoms.length-1)];
   const context={THREE:{Vector3:Vec3},BOT_MINE_CFG:{dmg:105,triggerRange:12,cooldown:30},BOT_BOMB_CFG:{dmg:10500,radius:32,minRange:10,maxRange:30,cooldown:180},BOT_MAX_TEAM_MINES:12,BOT_MAX_ACTIVE_BOMBS:3,MAX_MINES:140,BOMB_FUSE_SECONDS:45,BOT_DAMAGE_BOOST:1.2,EXPLOSION_DAMAGE_BOOST:1.1,level:10,kills:20,mines:[],scene:{add:mock.fn()},countTeamMines:mock.fn(()=>teamMines),activeBombCount:mock.fn(()=>bombs),bombNearPoint:mock.fn(()=>bombNear),mkMine:mock.fn(()=>device()),mkBomb:mock.fn(()=>device()),safeBombPlacement:mock.fn((origin,dir,distance)=>origin.clone().addScaledVector(dir,distance).set(origin.x,.34,origin.z+distance)),nextRandom};
-  vm.createContext(context);vm.runInContext('Math.random=nextRandom;',context);vm.runInContext(source+'\n;globalThis.__BOT_DEPLOYABLES_TEST__={tryPlantBotMine,tryPlantBotBomb};',context,{filename:'src/ai/bot-deployables.js'});
+  vm.createContext(context);
+  vm.runInContext('Math.random=nextRandom;',context);
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_DEPLOYABLES_TEST__={tryPlantBotMine,tryPlantBotBomb};',context);
   return {context,randomCount:()=>randomIndex};
 }
 function makeBot(overrides={}){return {team:'ally',role:'assault',commandDoctrine:'hold',mineCD:0,bombCD:0,canSeeTarget:true,baseDmgMul:1.5,group:{position:new Vec3(2,0,3),rotation:{y:0}},aiState:'engage',sT:.1,burstLeft:4,burstPauseT:.2,...overrides};}

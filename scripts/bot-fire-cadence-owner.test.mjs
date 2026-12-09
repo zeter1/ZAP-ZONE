@@ -10,7 +10,8 @@ const OUTCOME=Object.freeze({
   ROCKET_SAFETY:'blocked-rocket-safety',
   ROCKET_COOLDOWN:'blocked-rocket-cooldown'
 });
-const source=readFileSync(new URL('../src/ai/bot-fire-cadence.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-fire-cadence.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(randomValues=[]){
   const events=[];
@@ -28,11 +29,8 @@ function createHarness(randomValues=[]){
     "const BOT_SHOT_OUTCOME=globalThis.__OUTCOME;Math.random=()=>{if(__randomIndex>=__randomValues.length)throw new Error('unexpected Math.random call #'+(__randomIndex+1));return __randomValues[__randomIndex++];};",
     context
   );
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_FIRE_CADENCE_TEST__={applyBotFireCadence};',
-    context,
-    {filename:'src/ai/bot-fire-cadence.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_FIRE_CADENCE_TEST__={applyBotFireCadence};',context);
   const applyRaw=context.__BOT_FIRE_CADENCE_TEST__.applyBotFireCadence;
   return {apply:(bot,outcome=OUTCOME.EMITTED)=>applyRaw(bot,outcome),events,calls:()=>context.__randomIndex};
 }

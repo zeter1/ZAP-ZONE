@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-engagement-movement.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-engagement-movement.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 const near=(actual,expected,label='value')=>assert.ok(Math.abs(actual-expected)<1e-9,`${label}: expected ${expected}, got ${actual}`);
 
 function harness(rng=[]){
@@ -17,7 +18,8 @@ function harness(rng=[]){
   };
   const context={Math:math};
   vm.createContext(context);
-  vm.runInContext(source+'\n;globalThis.__T={runBotEngagementMovement};',context,{filename:'src/ai/bot-engagement-movement.js'});
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__T={runBotEngagementMovement};',context);
   return{run:context.__T.runBotEngagementMovement,calls};
 }
 

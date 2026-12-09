@@ -3,16 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-progression-scaling.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-progression-scaling.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness({level=1,kills=0}={}){
   const context={level,kills};
   vm.createContext(context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_PROGRESSION_SCALING_TEST__={applyBotProgressionScaling};',
-    context,
-    {filename:'src/ai/bot-progression-scaling.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_PROGRESSION_SCALING_TEST__={applyBotProgressionScaling};',context);
   return {
     apply:context.__BOT_PROGRESSION_SCALING_TEST__.applyBotProgressionScaling,
     setProgress(nextLevel,nextKills){context.level=nextLevel;context.kills=nextKills;}

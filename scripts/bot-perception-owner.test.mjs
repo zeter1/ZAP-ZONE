@@ -11,7 +11,8 @@ class Vec3 {
   distanceTo(v){return Math.hypot(this.x-v.x,this.y-v.y,this.z-v.z);}
   distanceToSquared(v){const x=this.x-v.x,y=this.y-v.y,z=this.z-v.z;return x*x+y*y+z*z;}
 }
-const source=readFileSync(new URL('../src/ai/bot-perception.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-perception.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(overrides={}){
   const context={
@@ -43,11 +44,8 @@ function createHarness(overrides={}){
     ...overrides
   };
   vm.createContext(context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_PERCEPTION_TEST__={nearestHostileGrenade,BOT_NOISE_EVENTS,emitBotCombatNoise,updateBotHearingPerception,updateBotTargetPerception,findBotIncomingRocketThreat,updateBotMineThreat,updateBotGrenadeThreat,updateBotLineOfSight,updateBotRocketThreat};',
-    context,
-    {filename:'src/ai/bot-perception.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_PERCEPTION_TEST__={nearestHostileGrenade,BOT_NOISE_EVENTS,emitBotCombatNoise,updateBotHearingPerception,updateBotTargetPerception,findBotIncomingRocketThreat,updateBotMineThreat,updateBotGrenadeThreat,updateBotLineOfSight,updateBotRocketThreat};',context);
   return context;
 }
 function makeBot(team='ally'){

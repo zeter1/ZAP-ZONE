@@ -2,8 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../src/combat/projectile-ricochet.js',import.meta.url),'utf8');
-function createHarness(){const context={};vm.createContext(context);vm.runInContext(source+'\n;globalThis.__R={PROJECTILE_RICOCHET_MAX,projectileRicochetPolicy,rollProjectileRicochet,reflectProjectileDirection};',context,{filename:'src/combat/projectile-ricochet.js'});return context.__R;}
+const sourceUrl=new URL('../src/combat/projectile-ricochet.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
+function createHarness(){
+  const context={};
+  vm.createContext(context);
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__R={PROJECTILE_RICOCHET_MAX,projectileRicochetPolicy,rollProjectileRicochet,reflectProjectileDirection};',context);
+  return context.__R;
+}
 class Vec3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}dot(v){return this.x*v.x+this.y*v.y+this.z*v.z;}reflect(n){const s=2*this.dot(n);this.x-=s*n.x;this.y-=s*n.y;this.z-=s*n.z;return this;}length(){return Math.hypot(this.x,this.y,this.z);}normalize(){const l=this.length()||1;this.x/=l;this.y/=l;this.z/=l;return this;}}
 function near(a,e,l,eps=1e-12){assert.ok(Math.abs(a-e)<=eps,l+' expected '+e+', got '+a);}
 test('player and enemy material likelihoods stay explicit while bounce energy is shared',()=>{const {PROJECTILE_RICOCHET_MAX,projectileRicochetPolicy}=createHarness();assert.equal(PROJECTILE_RICOCHET_MAX,1);const expected={player:{metal:[.48,.82],concrete:[.30,.42],wood:[.16,.08]},enemy:{metal:[.46,.76],concrete:[.27,.30],wood:[.12,.04]}};for(const [o,p] of [['player',true],['enemy',false]])for(const m of ['metal','concrete','wood']){const q=projectileRicochetPolicy(m,p);near(q.limit,expected[o][m][0],o+' '+m+' limit');near(q.chance,expected[o][m][1],o+' '+m+' chance');assert.ok(q.speedRetention>0&&q.speedRetention<=1);assert.ok(q.damageRetention>0&&q.damageRetention<=1);assert.equal(q.maxRicochets,1);near(q.offset,.09,m+' offset');}assert.equal(projectileRicochetPolicy('unknown',true).material,'concrete');});

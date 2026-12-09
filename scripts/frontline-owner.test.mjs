@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/game/frontline.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/game/frontline.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function makeHarness({playerInside=false}={}){
   const elements=new Map();
@@ -63,7 +64,7 @@ function makeHarness({playerInside=false}={}){
     showMsg(message){context.messages.push(message);},
     showAnn(message){context.announcements.push(message);},
   });
-  vm.runInContext(source,context,{filename:'src/game/frontline.js'});
+  vm.runInContext(source,context,{filename:sourceUrl.href});
   return{context,presence,run(code){return vm.runInContext(code,context);}};
 }
 

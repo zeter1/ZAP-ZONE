@@ -8,7 +8,8 @@ class Vec3{
   set(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;return this;}
   copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}
 }
-const source=readFileSync(new URL('../src/ai/bot-damage-reaction.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-damage-reaction.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(overrides={}){
   const context={
@@ -20,11 +21,8 @@ function createHarness(overrides={}){
     ...overrides
   };
   vm.createContext(context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_DAMAGE_REACTION_TEST__={applyBotDamageReaction};',
-    context,
-    {filename:'src/ai/bot-damage-reaction.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_DAMAGE_REACTION_TEST__={applyBotDamageReaction};',context);
   return context;
 }
 function makeBot(overrides={}){

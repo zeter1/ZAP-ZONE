@@ -11,11 +11,13 @@ class Vec3 {
 function near(actual,expected,label,epsilon=1e-9){
   assert.ok(Math.abs(actual-expected)<=epsilon,label+' expected '+expected+', got '+actual);
 }
-const source=readFileSync(new URL('../src/ai/bot-navigation.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-navigation.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 let collision=(x,z)=>({x,z});
 const context={THREE:{Vector3:Vec3},BOT_R:.4,wallMeshes:[],smokeClouds:[],wallBetween:()=>false,collideWalls:(x,z,r)=>collision(x,z,r)};
 vm.createContext(context);
-vm.runInContext(source+'\n;globalThis.__BOT_NAV_TEST__={WPTS,BOT_MOVE_CFG,clampBotVelocity,smokeRoutePenalty,moveBotWithSubsteps};',context,{filename:'src/ai/bot-navigation.js'});
+vm.runInContext(source,context,{filename:sourceUrl.href});
+vm.runInContext('globalThis.__BOT_NAV_TEST__={WPTS,BOT_MOVE_CFG,clampBotVelocity,smokeRoutePenalty,moveBotWithSubsteps};',context);
 const {WPTS,BOT_MOVE_CFG,clampBotVelocity,smokeRoutePenalty,moveBotWithSubsteps}=context.__BOT_NAV_TEST__;
 
 test('navigation owner preserves patrol data and movement constants',()=>{
