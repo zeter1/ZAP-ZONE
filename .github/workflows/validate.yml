@@ -3,21 +3,7 @@ name: Validate
 on:
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - "version.json"
-      - "src/**"
-      - "assets/**"
-      - "scripts/**"
-      - ".github/workflows/validate.yml"
   pull_request:
-    paths:
-      - "index.html"
-      - "version.json"
-      - "src/**"
-      - "assets/**"
-      - "scripts/**"
-      - ".github/workflows/validate.yml"
 
 permissions:
   contents: read
@@ -79,70 +65,62 @@ jobs:
         run: node scripts/stamp-web-build.mjs --check
       - name: Project structure
         run: node scripts/validate-structure.mjs
-      - name: Floating pickup presentation regressions
-        run: node --test scripts/pickup-presentation-owner.test.mjs
-      - name: Sniper presentation owner regressions
-        run: node --test scripts/sniper-presentation-owner.test.mjs
-      - name: Shotgun presentation and gameplay regressions
-        run: node --test scripts/shotgun-presentation-owner.test.mjs
-      - name: Pistol presentation and handling regressions
-        run: node --test scripts/pistol-presentation-owner.test.mjs
-      - name: Rifle presentation and handling regressions
-        run: node --test scripts/rifle-presentation-owner.test.mjs
-      - name: Mine presentation and release regressions
-        run: node --test scripts/mine-presentation-owner.test.mjs
-      - name: Smoke volume, density and lifecycle regressions
-        run: node --test scripts/smoke-presentation-owner.test.mjs scripts/smoke-volume-owner.test.mjs scripts/smoke-density-owner.test.mjs
-      - name: Grenade presentation and damage regressions
-        run: node --test scripts/grenade-flight-presentation-owner.test.mjs
-      - name: Rocket presentation regressions
-        run: node --test scripts/rocket-presentation-owner.test.mjs scripts/rocket-damage-owner.test.mjs scripts/rocket-contact-owner.test.mjs scripts/rocket-cadence-owner.test.mjs
-      - name: Bullet surface presentation regressions
-        run: node --test scripts/surface-impact-presentation-owner.test.mjs
-      - name: Wall geometry owner regressions
-        run: node --test scripts/engine-wall-geometry-owner.test.mjs
-      - name: Projectile ricochet regressions
-        run: node --test scripts/projectile-ricochet.test.mjs scripts/ground-projectile-owner.test.mjs
-      - name: Frontline owner regressions
-        run: node --test scripts/frontline-owner.test.mjs
-      - name: Bot presentation regressions
-        run: node --test scripts/bot-presentation-owner.test.mjs
-      - name: Bot progression-scaling regressions
-        run: node --test scripts/bot-progression-scaling-owner.test.mjs
-      - name: Bot perception regressions
-        run: node --test scripts/bot-perception-owner.test.mjs
-      - name: Bot damage-reaction regressions
-        run: node --test scripts/bot-damage-reaction-owner.test.mjs
-      - name: Bot suppression-response regressions
-        run: node --test scripts/bot-suppression-response-owner.test.mjs
-      - name: Bot dodge-response regressions
-        run: node --test scripts/bot-dodge-response-owner.test.mjs
-      - name: Bot navigation regressions
-        run: node --test scripts/bot-navigation-owner.test.mjs
-      - name: Bot positioning regressions
-        run: node --test scripts/bot-positioning-owner.test.mjs
-      - name: Bot cover-execution regressions
-        run: node --test scripts/bot-cover-execution-owner.test.mjs
-      - name: Bot engagement-movement regressions
-        run: node --test scripts/bot-engagement-movement-owner.test.mjs
-      - name: Bot weapon-policy regressions
-        run: node --test scripts/bot-weapon-policy-owner.test.mjs
-      - name: Bot fire-control regressions
-        run: node --test scripts/bot-fire-control-owner.test.mjs
-      - name: Bot fire-cadence regressions
-        run: node --test scripts/bot-fire-cadence-owner.test.mjs
-      - name: Bot state-policy regressions
-        run: node --test scripts/bot-state-policy-owner.test.mjs
-      - name: Bot deployables regressions
-        run: node --test scripts/bot-deployables-owner.test.mjs
-      - name: Browser CDP session regressions
-        run: node --test scripts/browser-cdp-session.test.mjs
-      - name: Browser diagnostic policy regressions
-        run: node --test scripts/browser-diagnostic-policy.test.mjs
-      - name: Graphics performance regressions
-        run: node --test scripts/graphics-performance-owner.test.mjs
-      - name: Match lifecycle regressions
-        run: node --test scripts/match-lifecycle.test.cjs
+      - name: Gameplay and runner regressions with coverage
+        run: |
+          mkdir -p "$RUNNER_TEMP/zeter-coverage"
+          npm --ignore-scripts exec --yes --package=c8@12.0.0 -- c8 --all --include "src/**/*.js" \
+            --reporter json-summary --reporter text-summary --report-dir "$RUNNER_TEMP/zeter-coverage" --temp-directory "$RUNNER_TEMP/zeter-v8" \
+            node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination="$RUNNER_TEMP/zeter-coverage/junit.xml" \
+            scripts/pickup-presentation-owner.test.mjs \
+            scripts/sniper-presentation-owner.test.mjs \
+            scripts/shotgun-presentation-owner.test.mjs \
+            scripts/pistol-presentation-owner.test.mjs \
+            scripts/rifle-presentation-owner.test.mjs \
+            scripts/mine-presentation-owner.test.mjs \
+            scripts/smoke-presentation-owner.test.mjs \
+            scripts/smoke-volume-owner.test.mjs \
+            scripts/smoke-density-owner.test.mjs \
+            scripts/grenade-flight-presentation-owner.test.mjs \
+            scripts/rocket-presentation-owner.test.mjs \
+            scripts/rocket-damage-owner.test.mjs \
+            scripts/rocket-contact-owner.test.mjs \
+            scripts/rocket-cadence-owner.test.mjs \
+            scripts/surface-impact-presentation-owner.test.mjs \
+            scripts/engine-wall-geometry-owner.test.mjs \
+            scripts/projectile-ricochet.test.mjs \
+            scripts/ground-projectile-owner.test.mjs \
+            scripts/frontline-owner.test.mjs \
+            scripts/bot-presentation-owner.test.mjs \
+            scripts/bot-progression-scaling-owner.test.mjs \
+            scripts/bot-perception-owner.test.mjs \
+            scripts/bot-damage-reaction-owner.test.mjs \
+            scripts/bot-suppression-response-owner.test.mjs \
+            scripts/bot-dodge-response-owner.test.mjs \
+            scripts/bot-navigation-owner.test.mjs \
+            scripts/bot-positioning-owner.test.mjs \
+            scripts/bot-cover-execution-owner.test.mjs \
+            scripts/bot-engagement-movement-owner.test.mjs \
+            scripts/bot-weapon-policy-owner.test.mjs \
+            scripts/bot-fire-control-owner.test.mjs \
+            scripts/bot-fire-cadence-owner.test.mjs \
+            scripts/bot-state-policy-owner.test.mjs \
+            scripts/bot-deployables-owner.test.mjs \
+            scripts/browser-cdp-session.test.mjs \
+            scripts/browser-diagnostic-policy.test.mjs \
+            scripts/graphics-performance-owner.test.mjs \
+            scripts/match-lifecycle.test.cjs
+          node -e 'const {total} = require(process.argv[1]); if (!(total.lines.covered > 0)) throw new Error("Missing source coverage");' "$RUNNER_TEMP/zeter-coverage/coverage-summary.json"
+          test -s "$RUNNER_TEMP/zeter-coverage/junit.xml"
+
+      - name: Upload source coverage
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: zeter-coverage
+          path: |
+            ${{ runner.temp }}/zeter-coverage/coverage-summary.json
+            ${{ runner.temp }}/zeter-coverage/junit.xml
+          if-no-files-found: error
 
       - name: Browser boot smoke test
         shell: bash

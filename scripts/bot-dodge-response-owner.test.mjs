@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-dodge-response.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-dodge-response.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(sequence){
   const draws=[...sequence];
@@ -17,11 +18,8 @@ function createHarness(sequence){
   };
   const context={Math:math};
   vm.createContext(context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_DODGE_RESPONSE_TEST__={applyBotDodgeResponse};',
-    context,
-    {filename:'src/ai/bot-dodge-response.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_DODGE_RESPONSE_TEST__={applyBotDodgeResponse};',context);
   return {
     apply:context.__BOT_DODGE_RESPONSE_TEST__.applyBotDodgeResponse,
     calls,

@@ -51,18 +51,16 @@ function assertVec(actual,expected,label){
   near(actual.z,expected[2],label+'.z');
 }
 
-const source=readFileSync(new URL('../src/entities/bot-presentation.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/entities/bot-presentation.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 const modelSource=readFileSync(new URL('../src/entities/bot-model3d.js',import.meta.url),'utf8');
 const weaponsSource=readFileSync(new URL('../src/weapons/system.js',import.meta.url),'utf8');
 const botsSource=readFileSync(new URL('../src/entities/bots.js',import.meta.url),'utf8');
 const fireControlSource=readFileSync(new URL('../src/ai/bot-fire-control.js',import.meta.url),'utf8');
 const context={THREE:{Vector3:Vec3}};
 vm.createContext(context);
-vm.runInContext(
-  source+'\n;globalThis.__BOT_PRESENTATION_TEST__={applyBotLegVisualPose,updateBotMechanicalPresentation,solveBotTwoBoneArm,updateBotWeaponHands};',
-  context,
-  {filename:'src/entities/bot-presentation.js'}
-);
+vm.runInContext(source,context,{filename:sourceUrl.href});
+vm.runInContext('globalThis.__BOT_PRESENTATION_TEST__={applyBotLegVisualPose,updateBotMechanicalPresentation,solveBotTwoBoneArm,updateBotWeaponHands};',context);
 const {applyBotLegVisualPose,updateBotMechanicalPresentation,solveBotTwoBoneArm,updateBotWeaponHands}=context.__BOT_PRESENTATION_TEST__;
 
 test('visual leg rig articulates hip knee and ankle without mutating gameplay hit meshes',()=>{

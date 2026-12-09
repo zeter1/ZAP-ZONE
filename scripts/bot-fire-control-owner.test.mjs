@@ -18,7 +18,8 @@ class Vec3 {
 }
 class Quaternion { setFromAxisAngle(){return this;} }
 
-const source=readFileSync(new URL('../src/ai/bot-fire-control.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-fire-control.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(overrides={}){
   const events=[];
@@ -48,11 +49,8 @@ function createHarness(overrides={}){
   };
   vm.createContext(context);
   vm.runInContext('Math.random=()=>0.5;',context);
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_FIRE_TEST__={BOT_SHOT_OUTCOME,botShotClosestApproachToPlayer,getBotAimPoint,getBotMuzzlePos,startBotReload,finishBotReload,dealBotDamageToCurrentTarget,getBotMovementFireInstabilityTarget,updateBotFireMovementStability,getBotFireRecoilProfile,syncBotFireRecoilWeapon,updateBotFireRecoilRecovery,registerBotEmittedShotRecoil,getBotShotStabilityModifiers,executeBotShot};',
-    context,
-    {filename:'src/ai/bot-fire-control.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_FIRE_TEST__={BOT_SHOT_OUTCOME,botShotClosestApproachToPlayer,getBotAimPoint,getBotMuzzlePos,startBotReload,finishBotReload,dealBotDamageToCurrentTarget,getBotMovementFireInstabilityTarget,updateBotFireMovementStability,getBotFireRecoilProfile,syncBotFireRecoilWeapon,updateBotFireRecoilRecovery,registerBotEmittedShotRecoil,getBotShotStabilityModifiers,executeBotShot};',context);
   context.events=events;
   return context;
 }

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../src/ai/bot-state-policy.js',import.meta.url),'utf8');
+const sourceUrl=new URL('../src/ai/bot-state-policy.js',import.meta.url);
+const source=readFileSync(sourceUrl,'utf8');
 
 function createHarness(randomValues=[0]){
   const context={__randomValues:[...randomValues],__randomIndex:0};
@@ -12,11 +13,8 @@ function createHarness(randomValues=[0]){
     "Math.random=()=>{if(__randomIndex>=__randomValues.length)throw new Error('unexpected Math.random call #'+(__randomIndex+1));return __randomValues[__randomIndex++];};",
     context
   );
-  vm.runInContext(
-    source+'\n;globalThis.__BOT_STATE_POLICY_TEST__={applyBotStateSelectionPolicy};',
-    context,
-    {filename:'src/ai/bot-state-policy.js'}
-  );
+  vm.runInContext(source,context,{filename:sourceUrl.href});
+  vm.runInContext('globalThis.__BOT_STATE_POLICY_TEST__={applyBotStateSelectionPolicy};',context);
   return {
     apply:context.__BOT_STATE_POLICY_TEST__.applyBotStateSelectionPolicy,
     calls:()=>context.__randomIndex
